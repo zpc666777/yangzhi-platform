@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>智能养殖管理平台</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bgDark: '#0f1729',
+                        cardBg: '#151e35',
+                        primary: '#1677ff',
+                        success: '#00c48c',
+                        warning: '#ffc107',
+                        danger: '#f53f3f',
+                        purple: '#9373ff'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { background-color: #0f1729; }
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .card-shadow { box-shadow: 0 0 15px rgba(22,119,255,0.15); }
+        .menu-active { background: rgba(22,119,255,0.2); border-left:4px solid #1677ff; color:#fff; }
+        .page { display: none; }
+        .page.active { display: block; }
+    </style>
+</head>
+<body class="text-gray-200 min-h-screen flex flex-col">
+    <header class="bg-cardBg h-14 flex items-center justify-between px-6 border-b border-gray-700">
+        <div class="text-xl font-bold text-white">
+            <i class="fa fa-fish mr-2 text-primary"></i>智能养殖管理平台
+        </div>
+        <div class="flex items-center gap-4">
+            <select class="bg-bgDark border border-gray-600 rounded px-3 py-1 text-sm">
+                <option>一号养殖园区</option>
+                <option>二号养殖园区</option>
+            </select>
+            <select class="bg-bgDark border border-gray-600 rounded px-3 py-1 text-sm">
+                <option>全部塘口总览</option>
+                <option>1号塘</option>
+                <option>2号塘</option>
+            </select>
+            <span id="nowTime" class="text-sm"></span>
+            <div class="flex items-center gap-2">
+                <i class="fa fa-user-circle-o text-lg"></i>
+                <span>管理员</span>
+            </div>
+            <i class="fa fa-cog cursor-pointer hover:text-primary"></i>
+            <i class="fa fa-sign-out cursor-pointer hover:text-danger"></i>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <aside class="w-56 bg-cardBg border-r border-gray-700 overflow-y-auto scrollbar-hide">
+            <nav class="py-4">
+                <a class="menu-item flex items-center px-6 py-3 cursor-pointer menu-active" data-page="page1">
+                    <i class="fa fa-home w-5"></i>
+                    <span>首页总览</span>
+                </a>
+                <a class="menu-item flex items-center px-6 py-3 cursor-pointer hover:bg-gray-700/30" data-page="page2">
+                    <i class="fa fa-tint w-5"></i>
+                    <span>水质实时监测</span>
+                </a>
+                <a class="menu-item flex items-center px-6 py-3 cursor-pointer hover:bg-gray-700/30" data-page="page3">
+                    <i class="fa fa-line-chart w-5"></i>
+                    <span>AI水质预测</span>
+                </a>
+                <a class="menu-item flex items-center px-6 py-3 cursor-pointer hover:bg-gray-700/30" data-page="page4">
+                    <i class="fa fa-robot w-5"></i>
+                    <span>智能养殖决策</span>
+                </a>
+                <a class="menu-item flex items-center px-6 py-3 cursor-pointer hover:bg-gray-700/30" data-page="page5">
+                    <i class="fa fa-cutlery w-5"></i>
+                    <span>智能投喂管理</span>
+                </a>
+                <a class="menu-item flex items-center px-6 py-3 cursor-pointer hover:bg-gray-700/30" data-page="page6">
+                    <i class="fa fa-exclamation-triangle w-5"></i>
+                    <span>病害风险预警</span>
+                </a>
+                <a class="menu-item flex items-center px-6 py-3 cursor-pointer hover:bg-gray-700/30" data-page="page7">
+                    <i class="fa fa-cogs w-5"></i>
+                    <span>设备智能控制</span>
+                </a>
+                <a class="menu-item flex items-center px-6 py-3 cursor-pointer hover:bg-gray-700/30" data-page="page8">
+                    <i class="fa fa-bar-chart w-5"></i>
+                    <span>养殖数据报表</span>
+                </a>
+                <a class="menu-item flex items-center px-6 py-3 cursor-pointer hover:bg-gray-700/30" data-page="page9">
+                    <i class="fa fa-book w-5"></i>
+                    <span>养殖台账溯源</span>
+                </a>
+                <a class="menu-item flex items-center px-6 py-3 cursor-pointer hover:bg-gray-700/30" data-page="page10">
+                    <i class="fa fa-gear w-5"></i>
+                    <span>系统设置</span>
+                </a>
+            </nav>
+        </aside>
+
+        <main class="flex-1 p-6 overflow-y-auto scrollbar-hide">
+            <div id="page1" class="page active">
+                <div class="grid grid-cols-4 gap-4 mb-6">
+                    <div class="bg-cardBg rounded-lg p-4 card-shadow border border-gray-700">
+                        <div class="text-gray-400 text-sm">水温 (℃)</div>
+                        <div class="text-3xl font-bold text-white mt-2">28.6</div>
+                        <div class="mt-2"><span class="px-2 py-0.5 rounded text-xs bg-success/20 text-success">正常</span></div>
+                    </div>
+                    <div class="bg-cardBg rounded-lg p-4 card-shadow border border-gray-700">
+                        <div class="text-gray-400 text-sm">溶解氧 (mg/L)</div>
+                        <div class="text-3xl font-bold text-white mt-2">5.8</div>
+                        <div class="mt-2"><span class="px-2 py-0.5 rounded text-xs bg-warning/20 text-warning">预警</span></div>
+                    </div>
+                    <div class="bg-cardBg rounded-lg p-4 card-shadow border border-gray-700">
+                        <div class="text-gray-400 text-sm">PH 值</div>
+                        <div class="text-3xl font-bold text-white mt-2">7.3</div>
+                        <div class="mt-2"><span class="px-2 py-0.5 rounded text-xs bg-success/20 text-success">正常</span></div>
+                    </div>
+                    <div class="bg-cardBg rounded-lg p-4 card-shadow border border-gray-700">
+                        <div class="text-gray-400 text-sm">盐度 (‰)</div>
+                        <div class="text-3xl font-bold text-white mt-2">22.5</div>
+                        <div class="mt-2"><span class="px-2 py-0.5 rounded text-xs bg-success/20 text-success">正常</span></div>
+                    </div>
+                    <div class="bg-cardBg rounded-lg p-4 card-shadow border border-gray-700">
+                        <div class="text-gray-400 text-sm">氨氮 (mg/L)</div>
+                        <div class="text-3xl font-bold text-white mt-2">0.42</div>
+                        <div class="mt-2"><span class="px-2 py-0.5 rounded text-xs bg-danger/20 text-danger">告警</span></div>
+                    </div>
+                    <div class="bg-cardBg rounded-lg p-4 card-shadow border border-gray-700">
+                        <div class="text-gray-400 text-sm">亚硝酸盐 (mg/L)</div>
+                        <div class="text-3xl font-bold text-white mt-2">0.11</div>
+                        <div class="mt-2"><span class="px-2 py-0.5 rounded text-xs bg-success/20 text-success">正常</span></div>
+                    </div>
+                    <div class="bg-cardBg rounded-lg p-4 card-shadow border border-gray-700">
+                        <div class="text-gray-400 text-sm">水体浊度</div>
+                        <div class="text-3xl font-bold text-white mt-2">36</div>
+                        <div class="mt-2"><span class="px-2 py-0.5 rounded text-xs bg-warning/20 text-warning">预警</span></div>
+                    </div>
+                    <div class="bg-cardBg rounded-lg p-4 card-shadow border border-gray-700">
+                        <div class="text-gray-400 text-sm">成活率预估</div>
+                        <div class="text-3xl font-bold text-white mt-2">89%</div>
+                        <div class="mt-2"><span class="px-2 py-0.5 rounded text-xs bg-success/20 text-success">良好</span></div>
+                    </div>
+                </div>
+                <div class="bg-cardBg rounded-lg p-5 card-shadow border border-gray-700 mb-6">
+                    <h3 class="text-lg font-bold mb-4">水质时序趋势 + AI24小时预测</h3>
+                    <div class="h-72"><canvas id="chart1"></canvas></div>
+                </div>
+                <div class="grid grid-cols-4 gap-4">
+                    <div class="bg-cardBg rounded-lg p-4 border border-gray-700"><div class="text-gray-400 text-sm">塘口总数</div><div class="text-3xl font-bold text-primary mt-2">12</div></div>
+                    <div class="bg-cardBg rounded-lg p-4 border border-gray-700"><div class="text-gray-400 text-sm">今日告警</div><div class="text-3xl font-bold text-danger mt-2">3</div></div>
+                    <div class="bg-cardBg rounded-lg p-4 border border-gray-700"><div class="text-gray-400 text-sm">今日投喂(kg)</div><div class="text-3xl font-bold text-warning mt-2">268</div></div>
+                    <div class="bg-cardBg rounded-lg p-4 border border-gray-700"><div class="text-gray-400 text-sm">设备运行率</div><div class="text-3xl font-bold text-success mt-2">96%</div></div>
+                </div>
+            </div>
+
+            <div id="page2" class="page">
+                <div class="bg-cardBg rounded-lg p-5 mb-6 border border-gray-700">
+                    <h3 class="text-lg font-bold mb-4">多塘口水质实时监测详情</h3>
+                    <div class="grid grid-cols-3 gap-4">
+                        <div class="bg-bgDark p-4 rounded border border-gray-700">
+                            <div class="text-primary font-bold mb-2">1号塘</div>
+                            <div class="text-sm text-gray-300">水温：28.6℃ 正常</div>
+                            <div class="text-sm text-gray-300">溶解氧：5.8mg/L 预警</div>
+                            <div class="text-sm text-gray-300">pH：7.3 正常</div>
+                            <div class="text-sm text-gray-300">氨氮：0.42mg/L 超标</div>
+                        </div>
+                        <div class="bg-bgDark p-4 rounded border border-gray-700">
+                            <div class="text-primary font-bold mb-2">2号塘</div>
+                            <div class="text-sm text-gray-300">水温：27.9℃ 正常</div>
+                            <div class="text-sm text-gray-300">溶解氧：6.5mg/L 正常</div>
+                            <div class="text-sm text-gray-300">pH：7.5 正常</div>
+                            <div class="text-sm text-gray-300">氨氮：0.25mg/L 正常</div>
+                        </div>
+                        <div class="bg-bgDark p-4 rounded border border-gray-700">
+                            <div class="text-primary font-bold mb-2">3号塘</div>
+                            <div class="text-sm text-gray-300">水温：29.1℃ 预警</div>
+                            <div class="text-sm text-gray-300">溶解氧：6.2mg/L 正常</div>
+                            <div class="text-sm text-gray-300">pH：7.2 正常</div>
+                            <div class="text-sm text-gray-300">浊度：36 偏高</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-cardBg rounded-lg p-5 border border-gray-700">
+                    <h3 class="text-lg font-bold mb-4">单指标24小时变化曲线</h3>
+                    <div class="h-72"><canvas id="chart2"></canvas></div>
+                </div>
+            </div>
+
+            <div id="page3" class="page">
+                <div class="bg-cardBg rounded-lg p-5 border border-gray-700 mb-6">
+                    <div class="flex justify-between mb-4">
+                        <h3 class="text-lg font-bold">AI水质趋势预测</h3>
+                        <div class="flex gap-2">
+                            <button class="px-3 py-1 rounded bg-primary/20 text-sm">6h</button>
+                            <button class="px-3 py-1 rounded bg-gray-700 text-sm">12h</button>
+                            <button class="px-3 py-1 rounded bg-gray-700 text-sm">24h</button>
+                            <button class="px-3 py-1 rounded bg-gray-700 text-sm">48h</button>
+                        </div>
+                    </div>
+                    <div class="h-80"><canvas id="chart3"></canvas></div>
+                </div>
+                <div class="bg-cardBg rounded-lg p-5 border border-gray-700">
+                    <h3 class="text-lg font-bold mb-3">预测风险分析 & 调控建议</h3>
+                    <div class="text-gray-300 leading-relaxed">
+                        <p>1. 未来12小时溶解氧呈缓慢下降趋势，凌晨有低氧风险</p>
+                        <p>2. 氨氮持续偏高，建议适度换水、减少投喂量</p>
+                        <p>3. 水温整体平稳，无高温应激风险</p>
+                        <p>4. 系统建议：夜间提前开启增氧机2台</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page4" class="page">
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="bg-cardBg rounded-lg p-5 border border-gray-700">
+                        <h3 class="text-lg font-bold mb-4">养殖环境综合评分</h3>
+                        <div class="text-5xl font-bold text-primary text-center py-8">82<span class="text-xl">分</span></div>
+                        <div class="text-center text-gray-400">综合风险等级：中等</div>
+                    </div>
+                    <div class="bg-cardBg rounded-lg p-5 border border-gray-700">
+                        <h3 class="text-lg font-bold mb-4">系统智能决策建议</h3>
+                        <div class="space-y-3 text-gray-300">
+                            <p><i class="fa fa-check text-success mr-2"></i>开启增氧机联动控制</p>
+                            <p><i class="fa fa-check text-success mr-2"></i>建议换水15%调节氨氮</p>
+                            <p><i class="fa fa-exclamation text-warning mr-2"></i>今日适当减少投喂10%</p>
+                            <p><i class="fa fa-times text-danger mr-2"></i>暂不适合苗种投放</p>
+                        </div>
+                        <button class="mt-4 w-full py-2 bg-primary rounded">一键执行智能调控</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page5" class="page">
+                <div class="bg-cardBg rounded-lg p-5 border border-gray-700 mb-6">
+                    <h3 class="text-lg font-bold mb-4">AI智能投喂方案</h3>
+                    <div class="text-gray-300 space-y-2">
+                        <p>养殖阶段：中成期</p>
+                        <p>建议投喂时段：07:00 / 12:00 / 18:00</p>
+                        <p>单次建议投喂量：28kg</p>
+                        <p>今日累计已投喂：56kg</p>
+                    </div>
+                </div>
+                <div class="bg-cardBg rounded-lg p-5 border border-gray-700">
+                    <h3 class="text-lg font-bold mb-4">投喂量趋势统计</h3>
+                    <div class="h-72"><canvas id="chart4"></canvas></div>
+                </div>
+            </div>
+
+            <div id="page6" class="page">
+                <div class="bg-cardBg rounded-lg p-5 border border-gray-700">
+                    <h3 class="text-lg font-bold mb-4">病害风险评估</h3>
+                    <div class="text-gray-300 space-y-3">
+                        <p>烂鳃病风险：<span class="text-warning">中等风险</span></p>
+                        <p>赤皮病风险：<span class="text-success">低风险</span></p>
+                        <p>寄生虫风险：<span class="text-warning">需加强防控</span></p>
+                        <p>防控建议：定期改底、调控水质、严控投喂</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page7" class="page">
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="bg-cardBg p-4 rounded border border-gray-700">
+                        <div class="flex justify-between items-center">
+                            <span>1号增氧机</span>
+                            <span class="text-success">运行中</span>
+                        </div>
+                        <button class="mt-3 w-full bg-gray-700 rounded py-1">关闭</button>
+                    </div>
+                    <div class="bg-cardBg p-4 rounded border border-gray-700">
+                        <div class="flex justify-between items-center">
+                            <span>2号增氧机</span>
+                            <span class="text-gray-400">已关闭</span>
+                        </div>
+                        <button class="mt-3 w-full bg-primary rounded py-1">开启</button>
+                    </div>
+                    <div class="bg-cardBg p-4 rounded border border-gray-700">
+                        <div class="flex justify-between items-center">
+                            <span>循环水泵</span>
+                            <span class="text-success">运行中</span>
+                        </div>
+                        <button class="mt-3 w-full bg-gray-700 rounded py-1">关闭</button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page8" class="page">
+                <div class="bg-cardBg p-5 rounded border border-gray-700">
+                    <h3 class="text-lg font-bold mb-4">养殖生产月报</h3>
+                    <div class="text-gray-300">
+                        <p>放苗总量：12万尾</p>
+                        <p>饲料总消耗：4.2吨</p>
+                        <p>水电成本：3860元</p>
+                        <p>预估成鱼产量：9.8吨</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page9" class="page">
+                <div class="bg-cardBg p-5 rounded border border-gray-700">
+                    <h3 class="text-lg font-bold mb-4">养殖全流程溯源台账</h3>
+                    <div class="text-gray-300 space-y-2">
+                        <p>放苗日期：2026-04-10</p>
+                        <p>苗种来源：正规育苗基地</p>
+                        <p>饲料品牌：专用水产配合饲料</p>
+                        <p>用药记录：无违禁药品使用</p>
+                        <p>水质全程可追溯</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page10" class="page">
+                <div class="bg-cardBg p-5 rounded border border-gray-700">
+                    <h3 class="text-lg font-bold mb-4">系统参数设置</h3>
+                    <div class="text-gray-300 space-y-3">
+                        <p>水质阈值配置、告警推送设置</p>
+                        <p>塘口信息管理、账号权限管理</p>
+                        <p>传感器校准、AI模型参数配置</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <aside class="w-72 bg-cardBg border-l border-gray-700 flex flex-col">
+            <div class="p-4 border-b border-gray-700">
+                <h3 class="font-bold text-white"><i class="fa fa-bell text-danger mr-2"></i>实时告警消息</h3>
+            </div>
+            <div class="flex-1 overflow-y-auto scrollbar-hide p-3 space-y-3">
+                <div class="bg-bgDark rounded p-3 border-l-4 border-danger">
+                    <div class="font-semibold text-danger">氨氮超标告警</div>
+                    <div class="text-sm text-gray-400 mt-1">1号塘口 · 氨氮 0.42mg/L</div>
+                    <div class="text-xs text-gray-500 mt-1">2026-05-05 14:26</div>
+                </div>
+                <div class="bg-bgDark rounded p-3 border-l-4 border-warning">
+                    <div class="font-semibold text-warning">溶解氧偏低预警</div>
+                    <div class="text-sm text-gray-400 mt-1">2号塘口 · 溶解氧 5.8mg/L</div>
+                    <div class="text-xs text-gray-500 mt-1">2026-05-05 13:45</div>
+                </div>
+                <div class="bg-bgDark rounded p-3 border-l-4 border-warning">
+                    <div class="font-semibold text-warning">水体浊度偏高</div>
+                    <div class="text-sm text-gray-400 mt-1">3号塘口 · 浊度 36</div>
+                    <div class="text-xs text-gray-500 mt-1">2026-05-05 12:18</div>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+    <script>
+        function updateTime(){
+            const now = new Date();
+            document.getElementById('nowTime').innerText = now.toLocaleString('zh-CN',{hour12:false});
+        }
+        setInterval(updateTime,1000);
+        updateTime();
+
+        const menuItems = document.querySelectorAll('.menu-item');
+        const pages = document.querySelectorAll('.page');
+        menuItems.forEach(item=>{
+            item.onclick = function(){
+                const target = this.dataset.page;
+                menuItems.forEach(m=>m.classList.remove('menu-active'));
+                this.classList.add('menu-active');
+                pages.forEach(p=>{
+                    p.classList.remove('active');
+                    if(p.id===target) p.classList.add('active');
+                });
+            }
+        });
+
+        function initChart(id,data1,data2,label1,label2){
+            const ctx = document.getElementById(id).getContext('2d');
+            new Chart(ctx,{
+                type:'line',
+                data:{
+                    labels:['00:00','03:00','06:00','09:00','12:00','15:00','18:00','21:00'],
+                    datasets:[
+                        {label:label1,data:data1,borderColor:'#1677ff',tension:0.4,fill:false},
+                        {label:label2,data:data2,borderColor:'#9373ff',borderDash:[5,5],tension:0.4,fill:false}
+                    ]
+                },
+                options:{
+                    responsive:true,maintainAspectRatio:false,
+                    plugins:{legend:{labels:{color:'#ccc'}}},
+                    scales:{
+                        x:{grid:{color:'#222'},ticks:{color:'#999'}},
+                        y:{grid:{color:'#222'},ticks:{color:'#999'}}
+                    }
+                }
+            });
+        }
+
+        initChart('chart1',
+            [6.2,6.0,5.7,5.9,6.3,6.1,5.8,5.6],
+            [null,null,null,null,6.3,6.1,5.8,5.3],
+            '实测溶解氧','AI预测溶解氧'
+        );
+        initChart('chart2',
+            [27,27.5,28,28.6,29,28.5,28,27.6],
+            [],
+            '水温实测',''
+        );
+        initChart('chart3',
+            [7.1,7.2,7.3,7.3,7.4,7.3,7.2,7.2],
+            [null,null,null,null,7.3,7.2,7.1,7.0],
+            'pH实测','AI预测pH'
+        );
+        initChart('chart4',
+            [30,32,29,35,33,28,31,29],
+            [],
+            '每日投喂量',''
+        );
+    </script>
+</body>
+</html>
